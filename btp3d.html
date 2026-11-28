@@ -310,87 +310,6 @@ window.addEventListener('resize',()=>{
 }
 </style>
 
-<div id="catalogue-btp">
-  <button id="ouvrir-catalogue">Voir le catalogue</button>
-</div>
-
-<div id="fenetre-catalogue">
-  <button id="fermer-catalogue">Fermer ✕</button>
-  <h2>BTP CONNECT</h2>
-  <p>Catalogue des matériaux de construction</p>
-
-  <h3>🧱 Ciment</h3>
-
-  <div class="produit-btp">
-    <strong>Ciment CPA 45</strong>
-    <p>Prix indicatif : 115 000 F CFA</p>
-    <button onclick="ajouterAuPanier('Ciment CPA 45')">Ajouter</button>
-  </div>
-
-  <div class="produit-btp">
-    <strong>Ciment CPJ</strong>
-    <p>Prix indicatif : 100 000 F CFA</p>
-    <button onclick="ajouterAuPanier('Ciment CPJ')">Ajouter</button>
-  </div>
-
-  <h3>🔩 Fer à béton</h3>
-
-  <div class="produit-btp">
-    <strong>Fer à béton 6 mm</strong>
-    <button onclick="ajouterAuPanier('Fer à béton 6 mm')">Ajouter</button>
-  </div>
-
-  <div class="produit-btp">
-    <strong>Fer à béton 8 mm</strong>
-    <button onclick="ajouterAuPanier('Fer à béton 8 mm')">Ajouter</button>
-  </div>
-
-  <div class="produit-btp">
-    <strong>Fer à béton 10 mm</strong>
-    <button onclick="ajouterAuPanier('Fer à béton 10 mm')">Ajouter</button>
-  </div>
-
-  <div class="produit-btp">
-    <strong>Fer à béton 12 mm</strong>
-    <button onclick="ajouterAuPanier('Fer à béton 12 mm')">Ajouter</button>
-  </div>
-
-  <div id="panier-btp">
-    <h3>🛒 Mon panier (<span id="nombre-panier">0</span>)</h3>
-    <div id="liste-panier">Ton panier est vide.</div>
-    <a id="commander-whatsapp" href="#" target="_blank">
-      Commander sur WhatsApp
-    </a>
-  </div>
-</div>
-
-<script>
-const fenetreCatalogue = document.getElementById('fenetre-catalogue');
-
-document.getElementById('ouvrir-catalogue').onclick = () => {
-  fenetreCatalogue.style.display = 'block';
-};
-
-document.getElementById('fermer-catalogue').onclick = () => {
-  fenetreCatalogue.style.display = 'none';
-};
-
-let panierBTP = {};
-
-function ajouterAuPanier(nom) {
-  panierBTP[nom] = (panierBTP[nom] || 0) + 1;
-  afficherPanier();
-}
-
-function modifierQuantite(nom, changement) {
-  panierBTP[nom] += changement;
-  if (panierBTP[nom] <= 0) {
-    delete panierBTP[nom];
-  }
-  afficherPanier();
-}
-
-function afficherPanier() {
   const liste = document.getElementById('liste-panier');
   const nombre = Object.values(panierBTP)
     .reduce((total, qte) => total + qte, 0);
@@ -474,5 +393,245 @@ function ajouterAuPanier(nom) {
   });
 }
 </script>
+
+ 
+<style>
+#catalogue-btp {
+  position:fixed; bottom:18px; left:50%;
+  transform:translateX(-50%); z-index:1000;
+  font-family:Arial,sans-serif;
+}
+#ouvrir-catalogue {
+  background:#16834a;color:white;border:0;
+  border-radius:25px;padding:14px 22px;
+  font-weight:bold;font-size:15px;
+}
+#fenetre-catalogue {
+  display:none;position:fixed;inset:3%;
+  z-index:1001;background:#f7f8f7;color:#222;
+  border-radius:15px;padding:16px;
+  overflow-y:auto;font-family:Arial,sans-serif;
+}
+#fenetre-catalogue h2 {color:#16834a;margin-top:8px}
+#fermer-catalogue {
+  float:right;background:#333;color:white;
+  border:0;border-radius:8px;padding:9px;
+}
+.produit-btp {
+  background:white;border:1px solid #ddd;
+  border-radius:10px;padding:12px;margin:10px 0;
+}
+.produit-btp button,.quantite button {
+  background:#16834a;color:white;border:0;
+  border-radius:7px;padding:9px 13px;
+}
+.produit-btp p {margin:7px 0}
+.prix-btp {color:#16834a;font-weight:bold}
+#panier-btp {
+  background:white;border-radius:12px;
+  padding:14px;margin-top:18px;
+}
+.ligne-panier {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:8px;
+  border-bottom:1px solid #ddd;padding:10px 0;
+}
+.quantite {display:flex;align-items:center;gap:8px}
+.quantite button {padding:6px 10px}
+.supprimer {background:#b52b2b!important}
+#infos-livraison input {
+  width:100%;padding:12px;margin:7px 0;
+  border:1px solid #ccc;border-radius:8px;
+}
+#commander-whatsapp {
+  display:block;width:100%;margin-top:15px;
+  background:#16834a;color:white;
+  text-align:center;text-decoration:none;
+  padding:14px;border-radius:9px;font-weight:bold;
+}
+.note-livraison {
+  background:#fff4df;padding:12px;
+  border-radius:8px;font-size:14px;
+}
+</style>
+
+<div id="catalogue-btp">
+  <button id="ouvrir-catalogue">Voir le catalogue</button>
+</div>
+
+<div id="fenetre-catalogue">
+  <button id="fermer-catalogue">Fermer ✕</button>
+  <h2>BTP CONNECT</h2>
+  <p>Catalogue des matériaux de construction</p>
+
+  <h3>🧱 Ciment</h3>
+
+  <div class="produit-btp">
+    <strong>Ciment CPA 45</strong>
+    <p class="prix-btp">115 000 F CFA / tonne</p>
+    <p>Ciment destiné aux travaux de construction et de bétonnage.</p>
+    <button onclick="ajouterAuPanier('Ciment CPA 45')">Ajouter au panier</button>
+  </div>
+
+  <div class="produit-btp">
+    <strong>Ciment CPJ</strong>
+    <p class="prix-btp">100 000 F CFA / tonne</p>
+    <p>Ciment pour les travaux courants de maçonnerie et de construction.</p>
+    <button onclick="ajouterAuPanier('Ciment CPJ')">Ajouter au panier</button>
+  </div>
+
+  <h3>🔩 Fer à béton</h3>
+
+  <div class="produit-btp">
+    <strong>Fer à béton 6 mm</strong>
+    <p>Diamètre : 6 mm</p>
+    <p>Prix : sur demande</p>
+    <button onclick="ajouterAuPanier('Fer à béton 6 mm')">Ajouter au panier</button>
+  </div>
+
+  <div class="produit-btp">
+    <strong>Fer à béton 8 mm</strong>
+    <p>Diamètre : 8 mm</p>
+    <p>Prix : sur demande</p>
+    <button onclick="ajouterAuPanier('Fer à béton 8 mm')">Ajouter au panier</button>
+  </div>
+
+  <div class="produit-btp">
+    <strong>Fer à béton 10 mm</strong>
+    <p>Diamètre : 10 mm</p>
+    <p>Prix : sur demande</p>
+    <button onclick="ajouterAuPanier('Fer à béton 10 mm')">Ajouter au panier</button>
+  </div>
+
+  <div class="produit-btp">
+    <strong>Fer à béton 12 mm</strong>
+    <p>Diamètre : 12 mm</p>
+    <p>Prix : sur demande</p>
+    <button onclick="ajouterAuPanier('Fer à béton 12 mm')">Ajouter au panier</button>
+  </div>
+
+  <div id="panier-btp">
+    <h3>🛒 Mon panier (<span id="nombre-panier">0</span>)</h3>
+    <div id="liste-panier">Ton panier est vide.</div>
+
+    <h3>🚚 Informations de livraison</h3>
+    <div id="infos-livraison">
+      <input id="quartier-client" type="text"
+        placeholder="Quartier ou zone de livraison">
+      <input id="adresse-client" type="text"
+        placeholder="Adresse précise du chantier">
+    </div>
+
+    <p class="note-livraison">
+      Les frais de livraison sont calculés manuellement
+      et communiqués après vérification de votre commande.
+    </p>
+
+    <p><strong>Total final : à confirmer sur WhatsApp.</strong></p>
+
+    <a id="commander-whatsapp" href="#" target="_blank">
+      Commander sur WhatsApp
+    </a>
+  </div>
+</div>
+
+<script>
+const fenetreCatalogue = document.getElementById('fenetre-catalogue');
+
+document.getElementById('ouvrir-catalogue').onclick = () => {
+  fenetreCatalogue.style.display = 'block';
+};
+
+document.getElementById('fermer-catalogue').onclick = () => {
+  fenetreCatalogue.style.display = 'none';
+};
+
+let panierBTP = {};
+
+function ajouterAuPanier(nom) {
+  panierBTP[nom] = (panierBTP[nom] || 0) + 1;
+  afficherPanier();
+}
+
+function modifierQuantite(nom, changement) {
+  panierBTP[nom] += changement;
+  if (panierBTP[nom] <= 0) {
+    delete panierBTP[nom];
+  }
+  afficherPanier();
+}
+
+function afficherPanier() {
+  const liste = document.getElementById('liste-panier');
+  const nombre = Object.values(panierBTP)
+    .reduce((total, qte) => total + qte, 0);
+
+  document.getElementById('nombre-panier').textContent = nombre;
+  liste.innerHTML = '';
+
+  if (nombre === 0) {
+    liste.textContent = 'Ton panier est vide.';
+  }
+
+  for (const nom in panierBTP) {
+    const ligne = document.createElement('div');
+    ligne.className = 'ligne-panier';
+
+    const nomProduit = document.createElement('strong');
+    nomProduit.textContent = nom;
+
+    const controles = document.createElement('div');
+    controles.className = 'quantite';
+
+    const moins = document.createElement('button');
+    moins.textContent = '−';
+    moins.onclick = () => modifierQuantite(nom, -1);
+
+    const qte = document.createElement('span');
+    qte.textContent = panierBTP[nom];
+
+    const plus = document.createElement('button');
+    plus.textContent = '+';
+    plus.onclick = () => modifierQuantite(nom, 1);
+
+    const supprimer = document.createElement('button');
+    supprimer.textContent = '×';
+    supprimer.className = 'supprimer';
+    supprimer.onclick = () => {
+      delete panierBTP[nom];
+      afficherPanier();
+    };
+
+    controles.append(moins, qte, plus, supprimer);
+    ligne.append(nomProduit, controles);
+    liste.appendChild(ligne);
+  }
+
+  const quartier = document.getElementById('quartier-client').value.trim();
+  const adresse = document.getElementById('adresse-client').value.trim();
+
+  const message =
+    'Bonjour BTP Connect ! Je souhaite commander :\n\n' +
+    (nombre > 0
+      ? Object.entries(panierBTP)
+          .map(([nom, qte]) => nom + ' : ' + qte)
+          .join('\n')
+      : 'Aucun produit sélectionné') +
+    '\n\nQuartier : ' + (quartier || 'À préciser') +
+    '\nAdresse du chantier : ' + (adresse || 'À préciser') +
+    '\nLivraison : tarif à confirmer par BTP Connect' +
+    '\nTotal final : à confirmer' +
+    '\n\nMerci de me confirmer les prix et la disponibilité.';
+
+  document.getElementById('commander-whatsapp').href =
+    'https://wa.me/22675826037?text=' + encodeURIComponent(message);
+}
+
+document.getElementById('quartier-client').addEventListener('input', afficherPanier);
+document.getElementById('adresse-client').addEventListener('input', afficherPanier);
+
+afficherPanier();
+</script>
+
   </html>
   
